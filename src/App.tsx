@@ -15,7 +15,7 @@ const BACKTEST_MAE_WITH_WEATHER = 14.8;
 const BACKTEST_MAE_CALENDAR_ONLY = 15.8;
 
 const fmt1 = (x: number) => x.toFixed(1);
-const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : '±0');
+const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : '0');
 
 function longDate(iso: string) {
   const [y, m, d] = iso.split('-').map(Number);
@@ -25,16 +25,10 @@ function longDate(iso: string) {
 }
 
 const DATE_PRESETS = [
-  { date: '2027-01-11', label: 'Jan. 11', note: 'winter' },
-  { date: '2027-07-12', label: 'July 12', note: 'summer' },
+  { date: '2027-01-11', label: 'Jan. 11' },
+  { date: '2027-07-12', label: 'July 12' },
 ];
-
-const GROWTH_PRESETS = [
-  { pct: -10, label: '−10%', note: '' },
-  { pct: 0, label: '0%', note: '' },
-  { pct: 10, label: '+10%', note: '' },
-  { pct: 25, label: '+25%', note: '2026 pace' },
-];
+const GROWTH_PRESETS = [-10, 0, 10, 25];
 
 export default function App() {
   const [date, setDate] = useState('2027-07-12');
@@ -67,53 +61,31 @@ export default function App() {
 
   return (
     <div className="page">
-      {/* Dark estimate panel: the one thing the back row must read */}
-      <section className="hero" aria-label="Estimate">
-        <div className="hero-top">
-          <span>D.C. 311 · 2027 forecast</span>
-          <span>BUSI 718D</span>
-        </div>
-        <div className="kicker">Estimated rodent requests</div>
-        {result && typical ? (
-          <>
-            <span className="sr-only" aria-live="polite">{result.estimate} estimated requests</span>
-            <TweenNumber value={result.estimate} className="numeral" />
-            <div className="hero-date">{longDate(date)}</div>
-            <div className={diff === 0 ? 'hero-vs' : 'hero-vs changed'}>
-              <strong>{signed(diff)}</strong> vs. typical weather
-            </div>
-          </>
-        ) : (
-          <div className="error">{error}</div>
-        )}
+      <h1>How many rodent complaints will D.C. get on a day in 2027?</h1>
 
-        <div className="hero-eq">
-          <div className="eq">
-            <var>Ŷ</var> = round( [ <var>B</var><sub>m,d</sub> + {slope.toFixed(4)}(<var>T</var> − <var>T̄</var><sub>m,d</sub>) ] (1 + <var>g</var>) )
-          </div>
-          {result && (
-            <div className="eq worked">
-              <strong>{result.estimate}</strong> = round( [ {fmt1(result.baseline)} + {slope.toFixed(4)}({atTypical ? fmt1(result.typicalHighF) : sliderValue} − {fmt1(result.typicalHighF)}) ] × {(1 + growth).toFixed(2)} )
-            </div>
+      <main className="grid">
+        <section className="left" aria-label="Estimate and inputs">
+          <div className="kicker">Estimated 311 rodent requests</div>
+          {result && typical ? (
+            <>
+              <span className="sr-only" aria-live="polite">{result.estimate} estimated requests</span>
+              <TweenNumber value={result.estimate} className="numeral" />
+              <p className="context">
+                {longDate(date)}
+                {diff !== 0 && <span className="vs"> · {signed(diff)} vs. typical weather</span>}
+              </p>
+            </>
+          ) : (
+            <p className="error">{error}</p>
           )}
-          <div className="eq-note">
-            Temperature effect from regression: +3.64 requests per 10°F (95% CI 3.0–4.2, <var>t</var> = 11.9).
-            Counts submitted requests. 2026 test miss ≈ {BACKTEST_MAE_WITH_WEATHER}/day ({BACKTEST_MAE_CALENDAR_ONLY} without weather).
-          </div>
-        </div>
-      </section>
 
-      <section className="controls" aria-label="Inputs">
-        <h1>How many rodent complaints will D.C. get on a day in 2027?</h1>
-
-        <div className="row2">
           <div className="control">
             <div className="control-head">
               <label htmlFor="date">Date</label>
               <span className="presets">
                 {DATE_PRESETS.map((p) => (
                   <button key={p.date} type="button" onClick={() => changeDate(p.date)} aria-pressed={date === p.date}>
-                    {p.label} <span>{p.note}</span>
+                    {p.label}
                   </button>
                 ))}
               </span>
@@ -130,95 +102,72 @@ export default function App() {
 
           <div className="control">
             <div className="control-head">
-              <span className="label" id="growth-label">Demand vs. 2026</span>
+              <label htmlFor="temp">Daily high</label>
+              <output htmlFor="temp" className="big-value">{sliderValue}°F</output>
             </div>
-            <div className="chips" role="group" aria-labelledby="growth-label">
+            <div className="slider" style={{ ['--fill' as string]: `${fillPct}%` }}>
+              <input
+                id="temp"
+                type="range"
+                min={TEMP_MIN}
+                max={TEMP_MAX}
+                step={1}
+                value={sliderValue}
+                onChange={(e) => setHighF(Number(e.target.value))}
+                aria-valuetext={`${sliderValue} degrees Fahrenheit`}
+              />
+              {result && (
+                <div
+                  className="typical-mark"
+                  style={{ left: `${typicalPct}%`, ['--pos' as string]: typicalPct / 100 }}
+                  aria-hidden="true"
+                >
+                  <span>typical {Math.round(result.typicalHighF)}°</span>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="control growth">
+            <span className="label" id="growth-label">Demand vs. 2026</span>
+            <span className="seg" role="group" aria-labelledby="growth-label">
               {GROWTH_PRESETS.map((g) => (
-                <button key={g.pct} type="button" aria-pressed={growthPct === g.pct} onClick={() => setGrowthPct(g.pct)}>
-                  {g.label}
-                  {g.note && <span>{g.note}</span>}
+                <button key={g} type="button" aria-pressed={growthPct === g} onClick={() => setGrowthPct(g)}>
+                  {g > 0 ? `+${g}%` : g < 0 ? `−${Math.abs(g)}%` : '0%'}
                 </button>
               ))}
-              <label className="custom">
-                <span className="sr-only">Custom change, percent</span>
-                <input
-                  type="number"
-                  step={1}
-                  min={-100}
-                  value={growthPct}
-                  onChange={(e) => setGrowthPct(e.target.value === '' ? 0 : Number(e.target.value))}
-                />
-                %
-              </label>
-            </div>
+            </span>
           </div>
-        </div>
+        </section>
 
-        <div className="control temp-control">
-          <div className="control-head">
-            <label htmlFor="temp">Daily high</label>
-            <output htmlFor="temp" className="big-value">{sliderValue}°F</output>
-          </div>
-          <div className="slider" style={{ ['--fill' as string]: `${fillPct}%` }}>
-            <input
-              id="temp"
-              type="range"
-              min={TEMP_MIN}
-              max={TEMP_MAX}
-              step={1}
-              value={sliderValue}
-              onChange={(e) => setHighF(Number(e.target.value))}
-              aria-valuetext={`${sliderValue} degrees Fahrenheit`}
-            />
-            {result && (
-              <div
-                className="typical-mark"
-                style={{ left: `${typicalPct}%`, ['--pos' as string]: typicalPct / 100 }}
-                aria-hidden="true"
-              >
-                <span>typical {Math.round(result.typicalHighF)}°</span>
-              </div>
-            )}
-          </div>
-          <div className="scale">
-            <span>{TEMP_MIN}°F</span>
-            {!atTypical && (
-              <button type="button" className="reset" onClick={() => setHighF(null)}>
-                Back to typical weather
-              </button>
-            )}
-            <span>{TEMP_MAX}°F</span>
-          </div>
-        </div>
-      </section>
-
-      <section className="chart" aria-label="Every day of 2027">
-        <div className="chart-head">
-          <span className="fig-title">Every day of 2027</span>
-          <span className="legend">
-            <i className="sw typical" /> typical weather <i className="sw scenario" /> selected day, your temperature
-          </span>
-        </div>
-        {result && typical && (
-          <div className="chart-body">
+        <section className="right" aria-label="Every day of 2027 and the model">
+          <div className="fig-title">Every day of 2027</div>
+          {result && typical && (
             <YearChart date={date} growth={growth} scenario={result.estimate} typical={typical.estimate} onSelect={changeDate} />
-            <div className="compare" aria-label="Selected day compared with typical weather">
-              <div>
-                <div className="c-label">Typical · {fmt1(result.typicalHighF)}°F</div>
-                <TweenNumber value={typical.estimate} className="c-num" />
-              </div>
-              <div>
-                <div className="c-label">Yours · {sliderValue}°F</div>
-                <TweenNumber value={result.estimate} className="c-num accent" />
-              </div>
-              <div>
-                <div className="c-label">Weather effect</div>
-                <span className={diff === 0 ? 'c-num muted' : 'c-num'}>{signed(diff)}</span>
-              </div>
+          )}
+
+          {result && (
+            <div className="model">
+              <p className="eq">
+                <var>Ŷ</var> = [ <var>B</var><sub>month, weekday</sub> + {slope.toFixed(3)} (<var>T</var> − <var>T̄</var>) ] (1 + <var>g</var>)
+              </p>
+              <p className="eq worked">
+                <strong>{result.estimate}</strong> ≈ [ {fmt1(result.baseline)} + {slope.toFixed(3)} ({atTypical ? fmt1(result.typicalHighF) : sliderValue} − {fmt1(result.typicalHighF)}) ] × {(1 + growth).toFixed(2)}
+              </p>
+              <details className="more">
+                <summary>About the model</summary>
+                <p>
+                  <var>B</var> is the average for that month and weekday, 2020–26, weighted toward recent years. <var>T̄</var> is
+                  the typical high on those days. The slope is our regression’s temperature effect, +3.64 requests per 10°F
+                  (95% CI 3.0–4.2, <var>t</var> = 11.9, <var>p</var> &lt; .001), controlling for month, weekday and year. The
+                  estimate counts requests residents submit to 311 and is rounded. Tested on Jan.–Nov. 2026, forecasts missed
+                  by about {BACKTEST_MAE_WITH_WEATHER} requests a day ({BACKTEST_MAE_CALENDAR_ONLY} without weather).
+                </p>
+              </details>
             </div>
-          </div>
-        )}
-      </section>
+          )}
+        </section>
+      </main>
     </div>
   );
 }
