@@ -145,3 +145,27 @@ input[type='date']:focus-visible { outline: none; border-bottom-color: var(--acc
   .page { padding: 16px 18px; }
   .numeral { font-size: 7rem; }
 }
+
+/* Phones */
+@media (max-width: 600px) {
+  h1 { font-size: 1.6rem; margin-bottom: 20px; }
+  .numeral { font-size: 6rem; }
+  .context { font-size: 1.1rem; }
+  .control { margin-top: 28px; }
+  .growth .seg { width: 100%; justify-content: space-between; gap: 0; }
+  .seg button { font-size: 0.95rem; }
+  .eq { font-size: 1.05rem; }
+  .eq.worked { font-size: 0.95rem; }
+  .more { font-size: 0.9rem; }
+  /* the chart's SVG shrinks to about half size on a phone, so its text is set larger to compensate */
+  .year .tick { font-size: 22px; }
+  .year .band-label { font-size: 22px; transform: translateY(20px); }
+  .year .sel-label { font-size: 24px; }
+  .year .hover-label { font-size: 22px; }
+}
+
+@media (max-width: 380px) {
+  .growth .seg { flex-wrap: wrap; justify-content: flex-start; gap: 8px 18px; }
+  .eq { font-size: 0.88rem; white-space: nowrap; }
+  .eq.worked { font-size: 0.8rem; }
+}
