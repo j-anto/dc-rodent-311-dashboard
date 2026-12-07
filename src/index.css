@@ -1,5 +1,5 @@
-@import '@fontsource-variable/source-serif-4';
-@import '@fontsource-variable/inter';
+@import '@fontsource-variable/public-sans';
+@import '@fontsource-variable/public-sans/wght-italic.css';
 
 :root {
   --paper: #faf8f3;
@@ -10,15 +10,15 @@
   --hair: #e8e4da;
   --accent: #a3271b;
   --typical: #a7a297;
-  --serif: 'Source Serif 4 Variable', Georgia, 'Times New Roman', serif;
-  --sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+  /* Public Sans, to match the team slide deck. Arial is the deck's fallback face. */
+  --sans: 'Public Sans Variable', 'Public Sans', Arial, Helvetica, sans-serif;
+  --serif: var(--sans);
   font-family: var(--sans);
   color: var(--ink);
   background: var(--paper);
   font-size: 17px;
   line-height: 1.45;
   -webkit-font-smoothing: antialiased;
-  font-feature-settings: 'tnum' 1;
 }
 * { box-sizing: border-box; }
 body { margin: 0; }

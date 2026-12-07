@@ -11,7 +11,7 @@
 
 h1 {
   font-family: var(--serif);
-  font-weight: 600;
+  font-weight: 700;
   font-size: 2rem;
   line-height: 1.1;
   letter-spacing: -0.015em;
@@ -30,9 +30,9 @@ h1 {
   font-weight: 700;
   font-size: 11rem;
   line-height: 0.85;
-  letter-spacing: -0.05em;
-  margin: 8px 0 10px -0.05em;
-  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: -0.04em;
+  margin: 8px 0 10px -0.04em;
+  font-variant-numeric: proportional-nums lining-nums;
 }
 .context { font-family: var(--serif); font-size: 1.3rem; margin: 0; color: var(--ink-2); }
 .context .vs { color: var(--accent); font-weight: 600; }
