@@ -10,7 +10,7 @@ interface Props {
 }
 
 const W = 760;
-const H = 310;
+const H = 400;
 const M = { top: 26, right: 8, bottom: 26, left: 34 };
 const MONTH_ABBR = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const dayOfYear = (month0: number, day: number) => Math.round((Date.UTC(2027, month0, day) - Date.UTC(2027, 0, 1)) / 86400000);
