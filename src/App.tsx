@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { forecastRequests, PILOT_EFFECT_PER_10F, validate } from './forecast';
-import { ComparisonChart } from './ComparisonChart';
+import { YearChart } from './YearChart';
 import './App.css';
 
 
@@ -22,6 +22,13 @@ function longDate(iso: string) {
     weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC',
   });
 }
+
+const GROWTH_PRESETS = [
+  { pct: -10, label: '−10%', note: '' },
+  { pct: 0, label: '0%', note: 'flat' },
+  { pct: 10, label: '+10%', note: '' },
+  { pct: 25, label: '+25%', note: '2026 pace' },
+];
 
 const PRESETS = [
   { date: '2027-01-11', label: 'Jan. 11', note: 'winter' },
@@ -143,19 +150,30 @@ export default function App() {
             </div>
           </div>
 
-          <div className="growth">
-            <label htmlFor="growth">Assumed demand change from 2026</label>
-            <span>
-              <input
-                id="growth"
-                type="number"
-                step={1}
-                min={-100}
-                value={growthPct}
-                onChange={(e) => setGrowthPct(e.target.value === '' ? 0 : Number(e.target.value))}
-              />
-              %
-            </span>
+          <div className="control growth">
+            <div className="control-head">
+              <span className="label" id="growth-label">Demand vs. 2026</span>
+              <span className="growth-now">{growthPct > 0 ? '+' : growthPct < 0 ? '−' : ''}{Math.abs(growthPct)}%</span>
+            </div>
+            <div className="chips" role="group" aria-labelledby="growth-label">
+              {GROWTH_PRESETS.map((g) => (
+                <button key={g.pct} type="button" aria-pressed={growthPct === g.pct} onClick={() => setGrowthPct(g.pct)}>
+                  {g.label}
+                  {g.note && <span>{g.note}</span>}
+                </button>
+              ))}
+              <label className="custom">
+                <span className="sr-only">Custom change, percent</span>
+                <input
+                  type="number"
+                  step={1}
+                  min={-100}
+                  value={growthPct}
+                  onChange={(e) => setGrowthPct(e.target.value === '' ? 0 : Number(e.target.value))}
+                />
+                %
+              </label>
+            </div>
           </div>
 
         </section>
@@ -163,15 +181,28 @@ export default function App() {
         <section className="right">
           <figure className="figure">
             <figcaption>
-              Same date, typical weather vs. your temperature
+              Every day of 2027 at typical weather
+              <span className="legend">
+                <i className="sw typical" /> typical <i className="sw scenario" /> selected day, your temperature
+              </span>
             </figcaption>
             {result && typical && (
-              <ComparisonChart
-                typical={{ label: 'Typical weather', sub: `${fmt1(result.typicalHighF)}°F high`, value: typical.estimate }}
-                scenario={{ label: 'Your scenario', sub: `${sliderValue}°F high`, value: result.estimate }}
-                diff={diff}
+              <YearChart
+                date={date}
+                growth={growth}
+                scenario={result.estimate}
+                typical={typical.estimate}
+                onSelect={changeDate}
               />
             )}
+            {result && typical && (
+              <p className={diff === 0 ? 'delta' : 'delta changed'}>
+                {diff === 0
+                  ? `Typical weather for this date: ${fmt1(result.typicalHighF)}°F. Move the slider to compare.`
+                  : `${sliderValue}°F instead of the typical ${fmt1(result.typicalHighF)}°F: ${typical.estimate} → ${result.estimate} (${diff > 0 ? '+' : '−'}${Math.abs(diff)} requests)`}
+              </p>
+            )}
+            <p className="chart-hint">Click any day to select it.</p>
           </figure>
 
           <div className="model">
