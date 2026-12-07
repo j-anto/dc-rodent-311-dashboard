@@ -89,8 +89,8 @@ input[type='date']:focus-visible { outline: none; border-bottom-color: var(--acc
 .typical-mark span { position: absolute; top: 8px; left: 0; transform: translateX(-50%); white-space: nowrap; font-size: 0.85rem; color: var(--ink-3); }
 
 /* Growth: four plain text options */
-.growth { display: flex; justify-content: space-between; align-items: baseline; }
-.seg { display: inline-flex; gap: 18px; }
+.growth { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.seg { display: flex; gap: 16px; flex-wrap: nowrap; }
 .seg button {
   border: 0; background: none; padding: 0 0 1px; cursor: pointer;
   font-size: 1.05rem; font-weight: 600; color: var(--ink-3); border-bottom: 2px solid transparent;

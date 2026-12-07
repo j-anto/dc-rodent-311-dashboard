@@ -28,7 +28,7 @@ const DATE_PRESETS = [
   { date: '2027-01-11', label: 'Jan. 11' },
   { date: '2027-07-12', label: 'July 12' },
 ];
-const GROWTH_PRESETS = [-10, 0, 10, 25];
+const GROWTH_PRESETS = [-50, -25, -10, 0, 10, 25, 50];
 
 export default function App() {
   const [date, setDate] = useState('2027-07-12');
@@ -160,8 +160,11 @@ export default function App() {
                   <var>B</var> is the average for that month and weekday, 2020–26, weighted toward recent years. <var>T̄</var> is
                   the typical high on those days. The slope is our regression’s temperature effect, +3.64 requests per 10°F
                   (95% CI 3.0–4.2, <var>t</var> = 11.9, <var>p</var> &lt; .001), controlling for month, weekday and year. The
-                  estimate counts requests residents submit to 311 and is rounded. Tested on Jan.–Nov. 2026, forecasts missed
-                  by about {BACKTEST_MAE_WITH_WEATHER} requests a day ({BACKTEST_MAE_CALENDAR_ONLY} without weather).
+                  estimate counts requests residents submit to 311 and is rounded.
+                </p>
+                <p>
+                  In the Jan.–Nov. 2026 test, forecasts were typically off by about 15 requests a day
+                  ({BACKTEST_MAE_WITH_WEATHER} with weather, {BACKTEST_MAE_CALENDAR_ONLY} without).
                 </p>
               </details>
             </div>
