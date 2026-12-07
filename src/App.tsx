@@ -3,11 +3,6 @@ import { forecastRequests, PILOT_EFFECT_PER_10F, validate } from './forecast';
 import { ComparisonChart } from './ComparisonChart';
 import './App.css';
 
-const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-const MONTHS = [
-  'January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December',
-];
 
 const TEMP_MIN = 10;
 const TEMP_MAX = 105;
@@ -64,15 +59,9 @@ export default function App() {
 
   return (
     <div className="page">
-      <header className="top">
-        <span>BUSI 718D · Data Driven Analytics</span>
-        <span>D.C. 311 rodent requests · 2027 forecast</span>
-      </header>
+      <header className="top">BUSI 718D · Data Driven Analytics · Team project</header>
 
-      <h1>How many rodent complaints will D.C. get on a given day in 2027?</h1>
-      <p className="dek">
-        Pick a date, then change the temperature. The calendar does most of the work, and weather nudges the number up or down.
-      </p>
+      <h1>How many rodent complaints will D.C. get on a day in 2027?</h1>
 
       <main className="grid">
         <section className="left" aria-label="Inputs and estimate">
@@ -85,6 +74,10 @@ export default function App() {
                   on {longDate(date)}
                   {atTypical ? ', with typical weather' : `, with a high of ${sliderValue}°F`}
                 </div>
+                <p className="miss">
+                  Requests residents submit to 311. In 2026 testing, forecasts like this missed by about{' '}
+                  {BACKTEST_MAE_WITH_WEATHER} a day ({BACKTEST_MAE_CALENDAR_ONLY} without weather).
+                </p>
               </>
             ) : (
               <div className="error">{error}</div>
@@ -115,11 +108,6 @@ export default function App() {
               value={date}
               onChange={(e) => changeDate(e.target.value)}
             />
-            {result && (
-              <p className="hint">
-                Model input: a {WEEKDAYS[result.isoWeekday - 1]} in {MONTHS[result.month - 1]} ({result.matchingDays} matching past days)
-              </p>
-            )}
           </div>
 
           <div className="control">
@@ -170,20 +158,12 @@ export default function App() {
             </span>
           </div>
 
-          <ul className="notes">
-            <li>Counts requests residents submit to 311, not inspections or confirmed infestations.</li>
-            <li>
-              Tested on Jan.–Nov. 2026, the team’s forecasts missed by about{' '}
-              <strong>{BACKTEST_MAE_WITH_WEATHER} requests a day</strong> with weather and{' '}
-              {BACKTEST_MAE_CALENDAR_ONLY} without it.
-            </li>
-          </ul>
         </section>
 
         <section className="right">
           <figure className="figure">
             <figcaption>
-              <span className="fig-no">Figure 1.</span> The same date with typical weather and with your temperature
+              Same date, typical weather vs. your temperature
             </figcaption>
             {result && typical && (
               <ComparisonChart
@@ -195,10 +175,7 @@ export default function App() {
           </figure>
 
           <div className="model">
-            <div className="model-head">
-              <span className="fig-no">Model</span>
-              <span className="eq-no">(1)</span>
-            </div>
+            <h2>The model</h2>
             <p className="eq">
               <var>Ŷ</var> = round( [ <var>B</var><sub>m,d</sub> + {slope.toFixed(4)} (<var>T</var> − <var>T̄</var><sub>m,d</sub>) ] (1 + <var>g</var>) )
             </p>
@@ -207,6 +184,11 @@ export default function App() {
                 {result.estimate} = round( [ {fmt1(result.baseline)} + {slope.toFixed(4)} ({atTypical ? fmt1(result.typicalHighF) : sliderValue} − {fmt1(result.typicalHighF)}) ] × {(1 + growth).toFixed(2)} )
               </p>
             )}
+            <p className="slope">
+              0.3638 = the regression’s temperature effect, <strong>+3.64 requests per 10°F</strong> (95% CI 3.0 to 4.2, <var>t</var> = 11.9).
+            </p>
+            <details className="more">
+              <summary>Model details</summary>
             <dl className="where">
               <dt><var>B</var><sub>m,d</sub></dt>
               <dd>
@@ -230,6 +212,7 @@ export default function App() {
               </tbody>
             </table>
             <p className="coef-note">Both <var>p</var> &lt; .001. The calculator uses the temperature effect; rain is not an input.</p>
+            </details>
           </div>
         </section>
       </main>

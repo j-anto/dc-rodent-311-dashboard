@@ -6,8 +6,6 @@
 
 /* Masthead */
 .top {
-  display: flex;
-  justify-content: space-between;
   font-size: 0.78rem;
   letter-spacing: 0.02em;
   color: var(--ink-2);
@@ -20,7 +18,7 @@ h1 {
   font-size: 2.15rem;
   line-height: 1.12;
   letter-spacing: -0.01em;
-  margin: 14px 0 4px;
+  margin: 14px 0 28px;
 }
 .dek {
   font-family: var(--serif);
@@ -33,11 +31,10 @@ h1 {
 /* Two columns separated by a hairline, no cards */
 .grid {
   display: grid;
-  grid-template-columns: minmax(360px, 5fr) minmax(460px, 7fr);
-  border-top: 1px solid var(--ink);
+  grid-template-columns: minmax(360px, 5fr) minmax(460px, 6fr);
+  gap: 72px;
 }
-.left { padding: 18px 36px 8px 0; border-right: 1px solid var(--rule); }
-.right { padding: 18px 0 8px 36px; }
+.left, .right { padding: 0; }
 
 /* Estimate */
 .estimate-label { font-weight: 600; font-size: 1rem; }
@@ -53,7 +50,7 @@ h1 {
 .error { font-family: var(--serif); font-size: 1.4rem; color: var(--accent); margin: 20px 0; }
 
 /* Controls */
-.control { margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--hair); }
+.control { margin-top: 34px; }
 .control-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .control label { font-weight: 600; font-size: 1.05rem; }
 .hint { margin: 6px 0 0; font-size: 0.88rem; color: var(--ink-2); }
@@ -123,8 +120,7 @@ input[type='date']:focus-visible { outline: none; border-bottom-color: var(--acc
 
 .growth {
   display: flex; justify-content: space-between; align-items: center;
-  margin-top: 16px; padding-top: 10px; border-top: 1px solid var(--hair);
-  font-size: 0.88rem; color: var(--ink-2);
+  margin-top: 26px; font-size: 0.82rem; color: var(--ink-3);
 }
 .growth input {
   width: 4.2em; text-align: right; margin-right: 4px; padding: 2px 4px;
@@ -138,10 +134,10 @@ input[type='date']:focus-visible { outline: none; border-bottom-color: var(--acc
 
 /* Figure */
 .figure { margin: 0; }
-figcaption { font-family: var(--serif); font-size: 1.05rem; margin-bottom: 8px; }
+figcaption { font-size: 1rem; font-weight: 600; margin-bottom: 10px; }
 .fig-no { font-family: var(--sans); font-weight: 700; font-size: 0.85rem; letter-spacing: 0.02em; margin-right: 4px; }
 .cmp svg { display: block; width: 100%; height: auto; }
-.cmp .grid { stroke: var(--hair); stroke-width: 1; }
+.cmp .grid { display: none; }
 .cmp .axis { stroke: var(--ink); stroke-width: 1.5; }
 .cmp .tick { font-size: 12px; fill: var(--ink-3); font-family: var(--sans); }
 .cmp .row-label { font-family: var(--sans); font-size: 16px; font-weight: 600; fill: var(--ink); }
@@ -150,11 +146,18 @@ figcaption { font-family: var(--serif); font-size: 1.05rem; margin-bottom: 8px; 
 .cmp .typical path { fill: var(--typical); }
 .cmp .scenario path { fill: var(--accent); }
 .cmp .row:hover path { opacity: 0.85; }
-.delta { font-family: var(--serif); font-size: 1.3rem; margin: 4px 0 0 160px; color: var(--ink-2); }
+.delta { font-family: var(--serif); font-size: 1.25rem; margin: 6px 0 0 160px; color: var(--ink-3); }
 .delta.changed { color: var(--ink); font-weight: 600; }
 
 /* Model */
-.model { margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--rule); }
+.model { margin-top: 44px; }
+.model h2 { font-size: 1rem; font-weight: 600; margin: 0 0 6px; }
+.miss { margin: 14px 0 0; font-size: 0.86rem; color: var(--ink-2); max-width: 46ch; }
+.slope { margin: 10px 0 0; font-size: 0.88rem; color: var(--ink-2); }
+.slope strong { color: var(--ink); }
+.more { margin-top: 12px; font-size: 0.86rem; }
+.more summary { cursor: pointer; color: var(--ink-2); }
+.more[open] summary { margin-bottom: 6px; }
 .model-head { display: flex; justify-content: space-between; }
 .eq-no { font-family: var(--serif); color: var(--ink-2); }
 .eq { font-family: var(--serif); font-size: 1.45rem; margin: 4px 0 2px; letter-spacing: 0.005em; }
@@ -184,8 +187,10 @@ figcaption { font-family: var(--serif); font-size: 1.05rem; margin-bottom: 8px; 
   .page { padding-top: 10px; padding-bottom: 6px; }
   h1 { font-size: 1.7rem; margin-top: 8px; }
   .dek { font-size: 1rem; margin-bottom: 8px; }
-  .numeral { font-size: 6rem; }
-  .left, .right { padding-top: 12px; }
+  .numeral { font-size: 7rem; }
+  h1 { margin-bottom: 18px; }
+  .control { margin-top: 24px; }
+  .model { margin-top: 28px; }
   .where { margin-top: 6px; }
   .notes { margin-top: 8px; }
   .growth { margin-top: 10px; }
@@ -202,7 +207,7 @@ figcaption { font-family: var(--serif); font-size: 1.05rem; margin-bottom: 8px; 
 @media (max-width: 999px) {
   .grid { grid-template-columns: 1fr; }
   .left { border-right: 0; padding-right: 0; }
-  .right { padding-left: 0; border-top: 1px solid var(--rule); }
+  .grid { gap: 40px; }
   .page { padding: 14px 18px; }
   .numeral { font-size: 6rem; }
   .delta { margin-left: 0; }
