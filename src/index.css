@@ -1,20 +1,29 @@
+@import '@fontsource-variable/source-serif-4';
+@import '@fontsource-variable/inter';
+
 :root {
-  --bg: #f7f6f2;
-  --panel: #ffffff;
-  --ink: #1d1d1b;
-  --ink-2: #55534e;
-  --rule: #d9d6cf;
-  --accent: #9c2a1f;
-  --neutral: #8c8a84;
-  font-family: "Source Sans 3", "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif;
+  --paper: #faf8f3;
+  --ink: #171614;
+  --ink-2: #5b5850;
+  --ink-3: #8d897f;
+  --rule: #d8d3c7;
+  --hair: #e8e4da;
+  --accent: #a3271b;
+  --typical: #a7a297;
+  --serif: 'Source Serif 4 Variable', Georgia, 'Times New Roman', serif;
+  --sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+  font-family: var(--sans);
   color: var(--ink);
-  background: var(--bg);
-  font-size: 18px;
-  line-height: 1.4;
+  background: var(--paper);
+  font-size: 17px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: 'tnum' 1;
 }
 * { box-sizing: border-box; }
 body { margin: 0; }
 button, input { font: inherit; color: inherit; }
+
 @media (min-width: 1700px) and (min-height: 1000px) {
-  :root { font-size: 22px; }
+  :root { font-size: 21px; }
 }

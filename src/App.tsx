@@ -16,11 +16,10 @@ const TEMP_MAX = 105;
  * Backtest from the shared workbook's "Start here" tab (DC-rodent-storylines-data.xlsm):
  * regression forecasts fit on 2020–25 (month, weekday, yearly trend), tested on Jan. 1–Nov. 30, 2026.
  */
-const PILOT_BACKTEST_MAE_WITH_WEATHER = 14.8;
-const PILOT_BACKTEST_MAE_WITHOUT_WEATHER = 15.8;
+const BACKTEST_MAE_WITH_WEATHER = 14.8;
+const BACKTEST_MAE_CALENDAR_ONLY = 15.8;
 
 const fmt1 = (x: number) => x.toFixed(1);
-const signed = (x: number, digits = 1) => `${x >= 0 ? '+' : '−'}${Math.abs(x).toFixed(digits)}`;
 
 function longDate(iso: string) {
   const [y, m, d] = iso.split('-').map(Number);
@@ -28,6 +27,11 @@ function longDate(iso: string) {
     weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC',
   });
 }
+
+const PRESETS = [
+  { date: '2027-01-11', label: 'Jan. 11', note: 'winter' },
+  { date: '2027-07-12', label: 'July 12', note: 'summer' },
+];
 
 export default function App() {
   const [date, setDate] = useState('2027-07-12');
@@ -54,132 +58,186 @@ export default function App() {
   const sliderValue = highF ?? (result ? Math.round(result.typicalHighF) : 70);
   const atTypical = highF === null;
   const diff = result && typical ? result.estimate - typical.estimate : 0;
+  const typicalPct = result ? ((result.typicalHighF - TEMP_MIN) / (TEMP_MAX - TEMP_MIN)) * 100 : 0;
+  const fillPct = ((sliderValue - TEMP_MIN) / (TEMP_MAX - TEMP_MIN)) * 100;
+  const slope = PILOT_EFFECT_PER_10F / 10;
 
   return (
-    <main className="screen">
-      <header className="masthead">
-        <div>
-          <p className="kicker">BUSI 718D · Data Driven Analytics · University of Maryland Smith</p>
-          <h1>How many rodent requests will D.C. get on a day in 2027?</h1>
-        </div>
-        <p className="source">Model: team calculator workbook, D.C. 311 (S0311) and NOAA Reagan National data, Jan. 2020–Nov. 2026</p>
+    <div className="page">
+      <header className="top">
+        <span>BUSI 718D · Data Driven Analytics</span>
+        <span>D.C. 311 rodent requests · 2027 forecast</span>
       </header>
 
-      <section className="controls" aria-label="Inputs">
-        <div className="field">
-          <label htmlFor="date">2027 date</label>
-          <input
-            id="date"
-            type="date"
-            min="2027-01-01"
-            max="2027-12-31"
-            value={date}
-            onChange={(e) => changeDate(e.target.value)}
-          />
-          <div className="presets">
-            <button type="button" onClick={() => changeDate('2027-01-11')} aria-pressed={date === '2027-01-11'}>Winter Monday</button>
-            <button type="button" onClick={() => changeDate('2027-07-12')} aria-pressed={date === '2027-07-12'}>Summer Monday</button>
-          </div>
-          {result && (
-            <p className="derived">
-              Model uses <strong>{MONTHS[result.month - 1]}</strong> and <strong>{WEEKDAYS[result.isoWeekday - 1]}</strong>
-              {' '}· {result.matchingDays} matching past days
-            </p>
-          )}
-        </div>
+      <h1>How many rodent complaints will D.C. get on a given day in 2027?</h1>
+      <p className="dek">
+        Pick a date, then change the temperature. The calendar does most of the work, and weather nudges the number up or down.
+      </p>
 
-        <div className="field">
-          <div className="label-row">
-            <label htmlFor="temp">Daily high temperature</label>
-            <output htmlFor="temp" className="temp-value">{sliderValue}°F</output>
+      <main className="grid">
+        <section className="left" aria-label="Inputs and estimate">
+          <div className="estimate" aria-live="polite">
+            <div className="estimate-label">Estimated 311 rodent requests</div>
+            {result ? (
+              <>
+                <div className="numeral">{result.estimate}</div>
+                <div className="estimate-for">
+                  on {longDate(date)}
+                  {atTypical ? ', with typical weather' : `, with a high of ${sliderValue}°F`}
+                </div>
+              </>
+            ) : (
+              <div className="error">{error}</div>
+            )}
           </div>
-          <input
-            id="temp"
-            type="range"
-            min={TEMP_MIN}
-            max={TEMP_MAX}
-            step={1}
-            value={sliderValue}
-            onChange={(e) => setHighF(Number(e.target.value))}
-            aria-valuetext={`${sliderValue} degrees Fahrenheit`}
-          />
-          <div className="scale"><span>{TEMP_MIN}°F</span><span>{TEMP_MAX}°F</span></div>
-          {result && (
-            <p className="derived">
-              {atTypical ? (
-                <>Typical high for this date: <strong>{fmt1(result.typicalHighF)}°F</strong></>
-              ) : (
-                <>
-                  {signed(sliderValue - result.typicalHighF)}°F vs. typical {fmt1(result.typicalHighF)}°F{' '}
-                  <button type="button" className="link" onClick={() => setHighF(null)}>Reset to typical</button>
-                </>
-              )}
-            </p>
-          )}
-        </div>
 
-        <div className="field secondary">
-          <label htmlFor="growth">Assumed demand change from 2026 (scenario)</label>
-          <div className="growth-row">
+          <div className="control">
+            <div className="control-head">
+              <label htmlFor="date">Date</label>
+              <span className="presets">
+                {PRESETS.map((p) => (
+                  <button
+                    key={p.date}
+                    type="button"
+                    onClick={() => changeDate(p.date)}
+                    aria-pressed={date === p.date}
+                  >
+                    {p.label} <span>{p.note}</span>
+                  </button>
+                ))}
+              </span>
+            </div>
             <input
-              id="growth"
-              type="number"
-              step={1}
-              min={-100}
-              value={growthPct}
-              onChange={(e) => setGrowthPct(e.target.value === '' ? 0 : Number(e.target.value))}
+              id="date"
+              type="date"
+              min="2027-01-01"
+              max="2027-12-31"
+              value={date}
+              onChange={(e) => changeDate(e.target.value)}
             />
-            <span>%</span>
+            {result && (
+              <p className="hint">
+                Model input: a {WEEKDAYS[result.isoWeekday - 1]} in {MONTHS[result.month - 1]} ({result.matchingDays} matching past days)
+              </p>
+            )}
           </div>
-        </div>
-      </section>
 
-      <section className="result" aria-live="polite">
-        <h2>Estimated 311 rodent requests</h2>
-        {result ? (
-          <>
-            <p className="big">{result.estimate}</p>
-            <p className="result-date">{longDate(date)}</p>
-            <p className="note">Counts requests people submit to 311, not inspections or confirmed infestations.</p>
-            <p className="note">
-              Average daily miss: about <strong>{PILOT_BACKTEST_MAE_WITH_WEATHER} requests</strong> for the team’s pilot
-              weather model, tested on Jan.–Nov. 2026 ({PILOT_BACKTEST_MAE_WITHOUT_WEATHER} without weather).
+          <div className="control">
+            <div className="control-head">
+              <label htmlFor="temp">Daily high</label>
+              <output htmlFor="temp" className="temp">{sliderValue}°F</output>
+            </div>
+            <div className="slider" style={{ ['--fill' as string]: `${fillPct}%` }}>
+              <input
+                id="temp"
+                type="range"
+                min={TEMP_MIN}
+                max={TEMP_MAX}
+                step={1}
+                value={sliderValue}
+                onChange={(e) => setHighF(Number(e.target.value))}
+                aria-valuetext={`${sliderValue} degrees Fahrenheit`}
+              />
+              {result && (
+                <div className="typical-mark" style={{ left: `${typicalPct}%`, ['--pos' as string]: typicalPct / 100 }} aria-hidden="true">
+                  <span>typical {Math.round(result.typicalHighF)}°</span>
+                </div>
+              )}
+            </div>
+            <div className="scale">
+              <span>{TEMP_MIN}°F</span>
+              {!atTypical && (
+                <button type="button" className="reset" onClick={() => setHighF(null)}>
+                  Back to typical weather
+                </button>
+              )}
+              <span>{TEMP_MAX}°F</span>
+            </div>
+          </div>
+
+          <div className="growth">
+            <label htmlFor="growth">Assumed demand change from 2026</label>
+            <span>
+              <input
+                id="growth"
+                type="number"
+                step={1}
+                min={-100}
+                value={growthPct}
+                onChange={(e) => setGrowthPct(e.target.value === '' ? 0 : Number(e.target.value))}
+              />
+              %
+            </span>
+          </div>
+
+          <ul className="notes">
+            <li>Counts requests residents submit to 311, not inspections or confirmed infestations.</li>
+            <li>
+              Tested on Jan.–Nov. 2026, the team’s forecasts missed by about{' '}
+              <strong>{BACKTEST_MAE_WITH_WEATHER} requests a day</strong> with weather and{' '}
+              {BACKTEST_MAE_CALENDAR_ONLY} without it.
+            </li>
+          </ul>
+        </section>
+
+        <section className="right">
+          <figure className="figure">
+            <figcaption>
+              <span className="fig-no">Figure 1.</span> The same date with typical weather and with your temperature
+            </figcaption>
+            {result && typical && (
+              <ComparisonChart
+                typical={{ label: 'Typical weather', sub: `${fmt1(result.typicalHighF)}°F high`, value: typical.estimate }}
+                scenario={{ label: 'Your scenario', sub: `${sliderValue}°F high`, value: result.estimate }}
+                diff={diff}
+              />
+            )}
+          </figure>
+
+          <div className="model">
+            <div className="model-head">
+              <span className="fig-no">Model</span>
+              <span className="eq-no">(1)</span>
+            </div>
+            <p className="eq">
+              <var>Ŷ</var> = round( [ <var>B</var><sub>m,d</sub> + {slope.toFixed(4)} (<var>T</var> − <var>T̄</var><sub>m,d</sub>) ] (1 + <var>g</var>) )
             </p>
-          </>
-        ) : (
-          <p className="error">{error}</p>
-        )}
-      </section>
+            {result && (
+              <p className="eq worked">
+                {result.estimate} = round( [ {fmt1(result.baseline)} + {slope.toFixed(4)} ({atTypical ? fmt1(result.typicalHighF) : sliderValue} − {fmt1(result.typicalHighF)}) ] × {(1 + growth).toFixed(2)} )
+              </p>
+            )}
+            <dl className="where">
+              <dt><var>B</var><sub>m,d</sub></dt>
+              <dd>
+                Calendar baseline: average daily requests for month <var>m</var> and weekday <var>d</var>, 2020–26, scaled to
+                2026 volume and weighted toward recent years (1 for 2020 up to 7 for 2026).
+              </dd>
+              <dt><var>T</var>, <var>T̄</var><sub>m,d</sub></dt>
+              <dd>Your daily high, and the typical high on those same historical days (°F).</dd>
+              <dt><var>g</var></dt>
+              <dd>Assumed demand change from 2026.</dd>
+            </dl>
 
-      <section className="chart" aria-label="Scenario vs. typical weather">
-        <h2>Your scenario vs. typical weather, same date</h2>
-        {result && typical && (
-          <ComparisonChart
-            typical={{ label: `Typical high (${fmt1(result.typicalHighF)}°F)`, value: typical.estimate }}
-            scenario={{ label: `Your scenario (${sliderValue}°F)`, value: result.estimate }}
-            diff={diff}
-          />
-        )}
-      </section>
+            <table className="coef">
+              <caption>Regression of daily requests, Jan. 2020–Nov. 2026, controlling for month, weekday and year</caption>
+              <thead>
+                <tr><th scope="col">Term</th><th scope="col">Effect</th><th scope="col">95% CI</th><th scope="col"><var>t</var></th></tr>
+              </thead>
+              <tbody>
+                <tr className="used"><th scope="row">High temperature, per 10°F</th><td>+3.64</td><td>3.0 to 4.2</td><td>11.9</td></tr>
+                <tr><th scope="row">Rain day</th><td>−3.7</td><td>−4.8 to −2.7</td><td>−6.9</td></tr>
+              </tbody>
+            </table>
+            <p className="coef-note">Both <var>p</var> &lt; .001. The calculator uses the temperature effect; rain is not an input.</p>
+          </div>
+        </section>
+      </main>
 
-      <section className="equation" aria-label="Model equation">
-        <h2>The model</h2>
-        <p className="eq">
-          Estimate = round( [ <var>B</var><sub>month, weekday</sub> + {(PILOT_EFFECT_PER_10F / 10).toFixed(5)} × ( High − <var>H̄</var><sub>month, weekday</sub> ) ] × (1 + <var>g</var>) )
-        </p>
-        {result && (
-          <p className="eq worked">
-            = round( [ {fmt1(result.baseline)} + {(PILOT_EFFECT_PER_10F / 10).toFixed(3)} × ( {atTypical ? fmt1(result.typicalHighF) : sliderValue} − {fmt1(result.typicalHighF)} ) ] × {(1 + growth).toFixed(2)} ) = <strong>{result.estimate}</strong>
-          </p>
-        )}
-        <p className="eq-notes">
-          <var>B</var>: weighted average of daily requests on the same month and weekday, 2020–26, scaled to 2026 volume and
-          weighted 1 (2020) to 7 (2026). <var>H̄</var>: weighted average high on those days. <var>g</var>: assumed change from 2026.
-          Slope from the team’s regression of daily requests on high temperature and rain, with month, weekday and year
-          categories (2020–26): <strong>+3.64 requests per 10°F</strong> (95% CI 3.0 to 4.2; <var>t</var> = 11.9; <var>p</var> &lt; .001);
-          rain day −3.7 (95% CI −4.8 to −2.7; <var>t</var> = −6.9). Rain is not a calculator input.
-        </p>
-      </section>
-    </main>
+      <footer className="foot">
+        Sources: D.C. 311 service requests (code S0311) and NOAA daily weather at Reagan National Airport, Jan. 1, 2020–Nov. 30, 2026.
+        Model reproduced from the team’s 2027 calculator workbook.
+      </footer>
+    </div>
   );
 }
