@@ -154,12 +154,12 @@ export default function App() {
               <p className="eq worked">
                 <strong>{result.estimate}</strong> ≈ [ {fmt1(result.baseline)} + {slope.toFixed(3)} ({atTypical ? fmt1(result.typicalHighF) : sliderValue} − {fmt1(result.typicalHighF)}) ] × {(1 + growth).toFixed(2)}
               </p>
-              <details className="more">
+              <details className="more" open>
                 <summary>About the model</summary>
                 <p>
                   <var>B</var> is the average for that month and weekday, 2020–26, weighted toward recent years. <var>T̄</var> is
                   the typical high on those days. The slope is our regression’s temperature effect, +3.64 requests per 10°F
-                  (95% CI 3.0–4.2, <var>t</var> = 11.9, <var>p</var> &lt; .001), controlling for month, weekday and year. The
+                  (95% CI 3.0–4.2, <var>t</var> = 11.9, <var>p</var>&nbsp;&lt;&nbsp;.001), controlling for month, weekday and year. The
                   estimate counts requests residents submit to 311 and is rounded.
                 </p>
                 <p>
