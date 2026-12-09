@@ -1,5 +1,5 @@
-@import '@fontsource-variable/public-sans';
-@import '@fontsource-variable/public-sans/wght-italic.css';
+@import '@fontsource-variable/dm-sans/opsz.css';
+@import '@fontsource-variable/dm-sans/opsz-italic.css';
 
 :root {
   --paper: #faf8f3;
@@ -10,8 +10,8 @@
   --hair: #e8e4da;
   --accent: #a3271b;
   --typical: #a7a297;
-  /* Public Sans, to match the team slide deck. Arial is the deck's fallback face. */
-  --sans: 'Public Sans Variable', 'Public Sans', Arial, Helvetica, sans-serif;
+  /* DM Sans, to match the team slide deck. */
+  --sans: 'DM Sans Variable', 'DM Sans', Arial, Helvetica, sans-serif;
   --serif: var(--sans);
   font-family: var(--sans);
   color: var(--ink);
